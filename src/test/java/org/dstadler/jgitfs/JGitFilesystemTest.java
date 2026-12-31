@@ -57,12 +57,6 @@ public class JGitFilesystemTest {
                 hasStashes = !git.stashList().call().isEmpty();
             }
         }
-
-        // also use the local repository for some tests
-        try (JGitHelper helper = new JGitHelper(".")) {
-            List<String> branches = helper.getBranches();
-
-        }
     }
 
     @BeforeEach
