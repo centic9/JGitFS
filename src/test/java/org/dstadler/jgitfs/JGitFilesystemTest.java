@@ -47,6 +47,7 @@ public class JGitFilesystemTest {
 
     @BeforeAll
     public static void setUpClass() throws GitAPIException, IOException {
+        // create temporary git repository for testing
         FileRepositoryBuilder builder = new FileRepositoryBuilder();
         try (Repository repository = builder.setGitDir(new File(".git"))
                 .readEnvironment() // scan environment GIT_* variables
@@ -55,6 +56,12 @@ public class JGitFilesystemTest {
             try (Git git = new Git(repository)) {
                 hasStashes = !git.stashList().call().isEmpty();
             }
+        }
+
+        // also use the local repository for some tests
+        try (JGitHelper helper = new JGitHelper(".")) {
+            List<String> branches = helper.getBranches();
+
         }
     }
 
