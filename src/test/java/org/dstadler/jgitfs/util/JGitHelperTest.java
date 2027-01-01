@@ -238,6 +238,10 @@ public class JGitHelperTest {
     @Test
     public void testGetBranchHeadCommit() throws IOException {
         assertNull(helper.getBranchHeadCommit("somebranch"));
+
+        // when CI runs for a PR via GitHub Actions, the current branch is not master
+        assumeNotPullRequest(helper, helper.getBranchHeadCommit("master"));
+
         assertNotNull(helper.getBranchHeadCommit("master"));
         assertNotNull(helper.getBranchHeadCommit("refs_heads_master"));
     }
@@ -253,6 +257,10 @@ public class JGitHelperTest {
     public void testGetBranches() throws IOException {
         List<String> branches = helper.getBranches();
         assertTrue(branches.size() > 0);
+
+        // when CI runs for a PR via GitHub Actions, the current branch is not master
+        assumeNotPullRequest(helper, helper.getBranchHeadCommit("master"));
+
         assertTrue(branches.contains("master"), "Had: " + branches);
         assertTrue(branches.contains("refs_heads_master"), "Had: " + branches);
     }
@@ -261,6 +269,10 @@ public class JGitHelperTest {
     public void testGetRemotes() throws IOException {
         List<String> remotes = helper.getRemotes();
         assertTrue(remotes.size() > 0);
+
+        // when CI runs for a PR via GitHub Actions, the current branch is not master
+        assumeNotPullRequest(helper, helper.getBranchHeadCommit("master"));
+
         assertTrue(remotes.contains("origin_master"), "Had: " + remotes);
         assertTrue(remotes.contains("refs_remotes_origin_master"), "Had: " + remotes);
     }
@@ -469,6 +481,10 @@ public class JGitHelperTest {
     @Test
     public void testWithTestdata() throws IOException {
         String commit = helper.getBranchHeadCommit("master");
+
+        // when CI runs for a PR via GitHub Actions, the current branch is not master
+        assumeNotPullRequest(helper, commit);
+
         checkCommitContents(commit);
     }
 
@@ -607,6 +623,9 @@ public class JGitHelperTest {
 
         try {
             System.out.println("Cloning to " + localPath);
+
+            // when CI runs for a PR via GitHub Actions, the current branch is not master and thus this test fails
+            assumeNotPullRequest(helper, helper.getBranchHeadCommit("master"));
 
             Git result = Git.cloneRepository()
                     .setURI(new File(".").toURI().toURL().toString())
@@ -814,6 +833,14 @@ public class JGitHelperTest {
                 .build()) {
 
             assertFalse(repository.isBare());
+        }
+    }
+
+    public static void assumeNotPullRequest(JGitHelper helper, String head) throws IOException {
+        if (helper.getBranches().stream().anyMatch(branch -> branch.startsWith("pull/"))) {
+            Assumptions.assumeTrue(head != null,
+                    "Need to find head on master-branch, this fails in GitHub, having branches: " +
+                            helper.getBranches());
         }
     }
 }

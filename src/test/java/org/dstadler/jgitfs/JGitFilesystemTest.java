@@ -202,7 +202,7 @@ public class JGitFilesystemTest {
     }
 
     @Test
-    public void testReadDir() {
+    public void testReadDir() throws IOException {
         final List<String> filledFiles = new ArrayList<>();
         DirectoryFiller filler = new DirectoryFillerImplementation(filledFiles);
 
@@ -215,6 +215,12 @@ public class JGitFilesystemTest {
 
         filledFiles.clear();
         fs.readdir("/branch", filler);
+
+        // when CI runs for a PR via GitHub Actions, the current branch is not master
+        try (JGitHelper helper = new JGitHelper(".")) {
+            JGitHelperTest.assumeNotPullRequest(helper, helper.getBranchHeadCommit("master"));
+        }
+
         assertTrue(filledFiles.contains("master"), "Had: " + filledFiles);
         assertTrue(filledFiles.contains("refs_heads_master"), "Had: " + filledFiles);
 
@@ -378,9 +384,15 @@ public class JGitFilesystemTest {
     }
 
     @Test
-    public void testReadLinkBranch() {
+    public void testReadLinkBranch() throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(100);
         int readlink = fs.readlink("/branch/master", buffer, 100);
+
+        // when CI runs for a PR via GitHub Actions, the current branch is not master
+        try (JGitHelper helper = new JGitHelper(".")) {
+            JGitHelperTest.assumeNotPullRequest(helper, helper.getBranchHeadCommit("master"));
+        }
+
         assertEquals(0, readlink, "Had: " + readlink + ": " + new String(buffer.array()));
 
         String target = new String(buffer.array(), 0, buffer.position());
@@ -534,7 +546,7 @@ public class JGitFilesystemTest {
             }
 
             @Override
-            public void run(int threadnum, int iter) {
+            public void run(int threadnum, int iter) throws IOException {
                 switch (RandomUtils.insecure().randomInt(0, 5)) {
                     case 0:
                         testGetAttr();
@@ -631,8 +643,14 @@ public class JGitFilesystemTest {
     }
 
     @Test
-    public void testWithTestData() {
+    public void testWithTestData() throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(1000);
+
+        // when CI runs for a PR via GitHub Actions, the current branch is not master
+        try (JGitHelper helper = new JGitHelper(".")) {
+            JGitHelperTest.assumeNotPullRequest(helper, helper.getBranchHeadCommit("master"));
+        }
+
         assertEquals(0, fs.readlink("/branch/master", buffer, 1000));
         verifyData(buffer, -2);
     }
