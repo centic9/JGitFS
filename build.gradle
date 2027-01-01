@@ -16,7 +16,7 @@ dependencies {
 	implementation 'commons-io:commons-io:2.22.0'
     implementation 'org.apache.commons:commons-lang3:3.22.0'
 	implementation 'net.java.dev.jna:jna:5.19.1'
-	implementation 'org.eclipse.jgit:org.eclipse.jgit:7.8.0.202609011348-r'
+	implementation 'org.eclipse.jgit:org.eclipse.jgit:7.8.1.202611041320-r'
 	implementation 'com.google.guava:guava:33.8.0-jre'
 	implementation files('lib/fuse-jna-1.0.3.2.jar')
 	implementation 'jline:jline:2.14.6'
