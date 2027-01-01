@@ -304,6 +304,10 @@ public class JGitFilesystemTest {
         // the check further down failed in CI, verify that JGitHelper reports the correct ones
         try (JGitHelper helper = new JGitHelper(".")) {
             List<String> branches = helper.getBranches();
+
+            // when CI runs for a PR via GitHub Actions, the current branch is not master
+            JGitHelperTest.assumeNotPullRequest(helper, helper.getBranchHeadCommit("master"));
+
             assertTrue(branches.contains("master"), "Had: " + branches);
             assertTrue(branches.contains("refs_heads_master"), "Had: " + branches);
         }

@@ -837,7 +837,8 @@ public class JGitHelperTest {
     }
 
     public static void assumeNotPullRequest(JGitHelper helper, String head) throws IOException {
-        if (helper.getBranches().stream().anyMatch(branch -> branch.startsWith("pull/"))) {
+        if (helper.getBranches().stream().anyMatch(branch -> branch.startsWith("pull/")) ||
+            helper.getBranches().toString().equals("[HEAD]")) {
             Assumptions.assumeTrue(head != null,
                     "Need to find head on master-branch, this fails in GitHub, having branches: " +
                             helper.getBranches());
