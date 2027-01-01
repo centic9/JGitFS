@@ -1,9 +1,13 @@
 package org.dstadler.jgitfs.util;
 
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.dstadler.commons.testing.PrivateConstructorCoverage;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -305,11 +309,36 @@ public class GitUtilsTest {
 
     @Test
     public void testGetUID() {
-        assertTrue(GitUtils.getUID() >= 0);
+        long uid = GitUtils.getUID();
+        assertTrue(uid > 0, "Had: " + uid);
     }
 
     @Test
     public void testGetGID() {
-        assertTrue(GitUtils.getGID() >= 0);
+        long gid = GitUtils.getGID();
+        assertTrue(gid > 0, "Had: " + gid);
+    }
+
+    @Test
+    public void testIDExecution() throws IOException {
+        // make sure that the call to "id" actually works properly as getGID()/getUID()
+        // catches parsing errors
+
+        String userName = System.getProperty("user.name");
+        Process child = Runtime.getRuntime().exec(new String[]{"id", "-u", userName});
+        // Get the input stream and read from it
+        try (InputStream inputStream = child.getInputStream()) {
+            String string = IOUtils.toString(inputStream, Charset.defaultCharset()).trim();
+            System.out.println("Found user/group id: " + string + " for user: " + userName);
+            assertTrue(Long.parseLong(string) > 0);
+        }
+
+        child = Runtime.getRuntime().exec(new String[]{"id", "-g", userName});
+        // Get the input stream and read from it
+        try (InputStream inputStream = child.getInputStream()) {
+            String string = IOUtils.toString(inputStream, Charset.defaultCharset()).trim();
+            System.out.println("Found user/group id: " + string + " for user: " + userName);
+            assertTrue(Long.parseLong(string) > 0);
+        }
     }
 }
